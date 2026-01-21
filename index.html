@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pöppel Onboarding Prozess - Treppe</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f172a;
+            color: white;
+            line-height: 1.6;
+        }
+
+        /* Section Container */
+        .onboarding-section {
+            position: relative;
+            height: 500vh;
+        }
+
+        /* Sticky Viewport */
+        .viewport {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: #0f172a;
+        }
+
+        /* Animated Background Grid */
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            opacity: 0.1;
+            background-image:
+                linear-gradient(to right, #ffffff 1px, transparent 1px),
+                linear-gradient(to bottom, #ffffff 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        /* Fixed Headline */
+        .section-header {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            z-index: 50;
+            max-width: 400px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .section-header .subtitle {
+            color: #f97316;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        /* Diagonal Wrapper - The "Camera" that moves */
+        .diagonal-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 300vw;
+            height: 300vh;
+            display: grid;
+            grid-template-columns: repeat(3, 100vw);
+            grid-template-rows: repeat(3, 100vh);
+        }
+
+        /* Individual Step Cells */
+        .step-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px;
+        }
+
+        /* Step positions for staircase pattern */
+        .step-cell[data-step="1"] { grid-column: 1; grid-row: 1; }
+        .step-cell[data-step="2"] { grid-column: 2; grid-row: 1; }
+        .step-cell[data-step="3"] { grid-column: 2; grid-row: 2; }
+        .step-cell[data-step="4"] { grid-column: 3; grid-row: 2; }
+
+        /* Step Content Container */
+        .step-content {
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .step-content {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        /* Image Placeholder */
+        .step-image {
+            position: relative;
+            height: 320px;
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-image .number {
+            font-size: 8rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .step-image .label {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Step Text Content */
+        .step-text {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: rgba(249, 115, 22, 0.2);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            border-radius: 9999px;
+            width: fit-content;
+        }
+
+        .step-badge span {
+            color: #fb923c;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .step-text h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .step-text p {
+            font-size: 1.125rem;
+            color: #cbd5e1;
+        }
+
+        .step-details {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .step-details li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+        .step-details li::before {
+            content: "•";
+            color: #f97316;
+            margin-top: 2px;
+        }
+
+        /* Progress Indicator */
+        .progress-bar {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 50;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #f97316;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        /* Scroll Hint */
+        .scroll-hint {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #64748b;
+            font-size: 0.875rem;
+            z-index: 50;
+        }
+
+        .scroll-hint svg {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Onboarding Section -->
+    <section class="onboarding-section" id="onboarding">
+        <!-- Sticky Viewport -->
+        <div class="viewport">
+            <!-- Animated Background Grid -->
+            <div class="bg-grid" id="bgGrid"></div>
+
+            <!-- Section Header -->
+            <div class="section-header">
+                <h2>Der Pöppel Onboarding-Prozess</h2>
+                <div class="subtitle">Scroll für Prozess →</div>
+            </div>
+
+            <!-- Diagonal Wrapper (Camera Movement) -->
+            <div class="diagonal-wrapper" id="diagonalWrapper">
+
+                <!-- Step 1 -->
+                <div class="step-cell" data-step="1">
+                    <div class="step-content">
+                        <div class="step-image">
+                            <div class="number">01</div>
+                            <div class="label">Team Meeting</div>
+                        </div>
+                        <div class="step-text">
+                            <div class="step-badge">
+                                <span>01</span>
+                            </div>
+                            <h3>Kickoff & Analyse</h3>
+                            <p>Wir analysieren Ihre Tragegewohnheiten, Budgets und bestehende Prozesse vor Ort.</p>
+                            <ul class="step-details">
+                                <li>Bedarfsanalyse direkt bei Ihren Teams</li>
+                                <li>Budget-Mapping und Kostentransparenz</li>
+                                <li>Prozess-Dokumentation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-cell" data-step="2">
+                    <div class="step-content">
+                        <div class="step-image">
+                            <div class="number">02</div>
+                            <div class="label">Planning Session</div>
+                        </div>
+                        <div class="step-text">
+                            <div class="step-badge">
+                                <span>02</span>
+                            </div>
+                            <h3>Konzept & Budget</h3>
+                            <p>Gemeinsam entwickeln wir das passende Sortiment und definieren klare Budget-Rahmen.</p>
+                            <ul class="step-details">
+                                <li>Sortiments-Vorschläge basierend auf Analyse</li>
+                                <li>Rollenbasierte Budget-Verteilung</li>
+                                <li>Transparente Kalkulation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-cell" data-step="3">
+                    <div class="step-content">
+                        <div class="step-image">
+                            <div class="number">03</div>
+                            <div class="label">Fitting Event</div>
+                        </div>
+                        <div class="step-text">
+                            <div class="step-badge">
+                                <span>03</span>
+                            </div>
+                            <h3>Anprobe Event</h3>
+                            <p>Unser Team kommt zu Ihnen. Zero-Retouren-Strategie durch Anprobe vor Ort.</p>
+                            <ul class="step-details">
+                                <li>Mobile Anprobe direkt bei Ihnen</li>
+                                <li>Größenerfassung für digitales System</li>
+                                <li>Sofort-Feedback zu Passform</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step-cell" data-step="4">
+                    <div class="step-content">
+                        <div class="step-image">
+                            <div class="number">04</div>
+                            <div class="label">Digital Platform</div>
+                        </div>
+                        <div class="step-text">
+                            <div class="step-badge">
+                                <span>04</span>
+                            </div>
+                            <h3>Go-Live System</h3>
+                            <p>Mitarbeiter bestellen eigenständig über das rollenbasierte Bestellsystem.</p>
+                            <ul class="step-details">
+                                <li>Digitale Plattform für Selbstbestellung</li>
+                                <li>Automatische Budget-Kontrolle</li>
+                                <li>24/7 Verfügbarkeit</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- Scroll Hint -->
+            <div class="scroll-hint">
+                <span>Weiter scrollen</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M19 12l-7 7-7-7"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Register GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Elements
+        const section = document.querySelector('.onboarding-section');
+        const viewport = document.querySelector('.viewport');
+        const wrapper = document.getElementById('diagonalWrapper');
+        const bgGrid = document.getElementById('bgGrid');
+        const progressFill = document.getElementById('progressFill');
+
+        // Main Timeline for Diagonal Staircase Movement
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: section,
+                pin: viewport,
+                scrub: 1,
+                start: 'top top',
+                end: '+=500%',
+                onUpdate: (self) => {
+                    // Update progress bar
+                    progressFill.style.width = (self.progress * 100) + '%';
+                }
+            }
+        });
+
+        // Diagonal staircase animation: x → y → x → y (CUMULATIVE!)
+        tl.to(wrapper, { x: '-100vw', duration: 1, ease: 'power2.inOut' })   // Step 1→2
+          .to(wrapper, { y: '-100vh', duration: 1, ease: 'power2.inOut' }, '>') // Step 2→3
+          .to(wrapper, { x: '-200vw', duration: 1, ease: 'power2.inOut' }, '>') // Step 3→4
+          .to(wrapper, { y: '-200vh', duration: 1, ease: 'power2.inOut' }, '>'); // Step 4→5 (if needed)
+
+        // Background Grid Animation (moves opposite to create camera effect)
+        gsap.to(bgGrid, {
+            scrollTrigger: {
+                trigger: section,
+                start: 'top top',
+                end: '+=500%',
+                scrub: 1
+            },
+            x: -400,
+            y: -400
+        });
+    </script>
+</body>
+</html>
